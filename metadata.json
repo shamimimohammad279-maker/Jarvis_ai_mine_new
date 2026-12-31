@@ -1,0 +1,6 @@
+{
+  "name": "Jarvis",
+  "description": "دستیار هوشمند جامع جارویس با قابلیت چت، استدلال فایل، گفتگو صوتی، API سفارشی، اتصال به حساب گوگل و کنترل صفحه‌نمایش",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

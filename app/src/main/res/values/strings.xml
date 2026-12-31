@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Jarvis</string>
+    <string name="accessibility_service_label">دستیار صفحه‌نمایش جارویس</string>
+    <string name="accessibility_service_description">این سرویس به جارویس اجازه می‌دهد پس از اجازه صریح شما، محتوای صفحه‌نمایش را مشاهده کند، تصویر صفحه را تحلیل کند و لمس، اسکرول، تایپ یا فرمان‌های ناوبری (بازگشت، خانه، برنامه‌های اخیر) را اجرا نماید.</string>
+    <string name="auth_title">جارویس</string>
+    <string name="auth_subtitle">دستیار هوشمند جامع با کنترل صفحه، گفتگو صوتی، استدلال فایل و پشتیبانی از API سفارشی</string>
+    <string name="sign_in_google">ورود با حساب گوگل</string>
+    <string name="sign_out">خروج از حساب</string>
+    <string name="tab_chat">گفتگو</string>
+    <string name="tab_voice">صوتی</string>
+    <string name="tab_screen">کنترل صفحه</string>
+    <string name="tab_settings">تنظیمات</string>
+</resources>

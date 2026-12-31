@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and cloud-synced Jarvis assistant preferences (excludes private local API keys).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name from Google account or custom." },
+        "email": { "type": "string", "description": "Email from Google account (private to owner)." },
+        "personaName": { "type": "string", "description": "Custom assistant persona name." },
+        "systemPrompt": { "type": "string", "description": "Custom system instruction for Jarvis." },
+        "preferredLanguage": { "type": "string", "enum": ["fa", "en", "auto"], "description": "Preferred UI and voice response language." },
+        "voiceSpeed": { "type": "number", "description": "TTS speech rate between 0.5 and 2.0." },
+        "voicePitch": { "type": "number", "description": "TTS pitch between 0.5 and 2.0." },
+        "autoSpeak": { "type": "boolean", "description": "Whether Jarvis speaks replies automatically." },
+        "thinkingDepth": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Gemini thinking level preference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when profile was created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when profile was updated." }
+      },
+      "required": ["userId", "displayName", "email", "personaName", "systemPrompt", "preferredLanguage", "voiceSpeed", "voicePitch", "autoSpeak", "thinkingDepth", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A multi-turn Jarvis chat thread belonging to a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Conversation title." },
+        "modelLabel": { "type": "string", "description": "Label of the AI model/provider last used." },
+        "lastMessagePreview": { "type": "string", "description": "Short preview of the latest message." },
+        "messageCount": { "type": "integer", "description": "Number of messages in the thread." },
+        "pinned": { "type": "boolean", "description": "Whether conversation is pinned." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "title", "modelLabel", "lastMessagePreview", "messageCount", "pinned", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single message within a Jarvis conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Denormalized owner UID." },
+        "conversationId": { "type": "string", "description": "Parent conversation ID." },
+        "role": { "type": "string", "enum": ["user", "model", "system"], "description": "Message author role." },
+        "text": { "type": "string", "description": "Message text content." },
+        "attachmentName": { "type": "string", "description": "Optional attached file or image name." },
+        "attachmentMime": { "type": "string", "description": "Optional attached MIME type." },
+        "providerTag": { "type": "string", "description": "AI engine identifier that produced the reply." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": ["userId", "conversationId", "role", "text", "providerTag", "createdAt"]
+    },
+    "QuickPrompt": {
+      "title": "QuickPrompt",
+      "description": "User-saved quick command or automation prompt template.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "title": { "type": "string", "description": "Short label." },
+        "instruction": { "type": "string", "description": "Prompt text." },
+        "category": { "type": "string", "enum": ["chat", "code", "file", "screen", "voice"], "description": "Prompt category." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "title", "instruction", "category", "createdAt", "updatedAt"]
+    },
+    "ScreenActionLog": {
+      "title": "ScreenActionLog",
+      "description": "Audit log entry for screen-control Accessibility actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "actionType": { "type": "string", "enum": ["tap", "swipe", "type", "scroll", "global", "capture", "open_app"], "description": "Screen action type." },
+        "summary": { "type": "string", "description": "Human-readable action summary." },
+        "succeeded": { "type": "boolean", "description": "Whether the action succeeded." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "actionType", "summary", "succeeded", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user Jarvis profile and synced assistant preferences."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Multi-turn chat threads belonging to the user."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a specific conversation."
+    },
+    "/users/{userId}/prompts/{promptId}": {
+      "schema": { "$ref": "#/entities/QuickPrompt" },
+      "description": "Saved custom prompts and quick automations."
+    },
+    "/users/{userId}/screenLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ScreenActionLog" },
+      "description": "Audit log of executed Accessibility screen actions."
+    }
+  }
+}
