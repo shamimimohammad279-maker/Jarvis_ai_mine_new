@@ -26,21 +26,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          cmdline-tools-version: '15859902'
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
-
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.3.1'
 
-      - name: Install Android SDK Platform 37.0
+      - name: Install Android SDK platform
         shell: bash
-        run: timeout 15m sdkmanager --install 'platforms;android-37.0'
+        run: |
+          sdk_root="${ANDROID_HOME:?ANDROID_HOME is not set on the GitHub runner}"
+          sdkmanager="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [[ -z "$sdkmanager" ]]; then
+            echo "::error::Android SDK command-line tools were not found under $sdk_root/cmdline-tools"
+            exit 1
+          fi
+          yes | "$sdkmanager" --licenses
+          "$sdkmanager" --install 'platforms;android-37.0'
 
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
